@@ -78,14 +78,14 @@ import java.util.Set;
 public class MainActivity extends Activity {
 
     static final int BG = Color.parseColor("#0B0B10");
-    static final int CARD = Color.argb(42, 255, 255, 255);
-    static final int CARD2 = Color.argb(66, 255, 255, 255);
+    static final int CARD = Color.argb(96, 34, 30, 22);
+    static final int CARD2 = Color.argb(120, 44, 39, 28);
     static final int LINE = Color.parseColor("#2B2B38");
-    static final int TEXT = Color.parseColor("#F5F5F7");
-    static final int MUTED = Color.argb(190, 235, 235, 245);
-    static final int ACCENT = Color.parseColor("#8B5CF6");
-    static final int ACCENT2 = Color.parseColor("#EC4899");
-    static final int LILAC = Color.parseColor("#C4B5FD");
+    static final int TEXT = Color.parseColor("#F7F3EA");
+    static final int MUTED = Color.argb(205, 233, 227, 211);
+    static final int ACCENT = Color.parseColor("#8A8464");
+    static final int ACCENT2 = Color.parseColor("#4A4432");
+    static final int LILAC = Color.parseColor("#EDE5D3");
     static final int VK_BLUE = Color.parseColor("#0077FF");
 
     static final String DEFAULT_UPDATE_URL =
@@ -239,30 +239,57 @@ public class MainActivity extends Activity {
         return d;
     }
 
-    /** Цветной размытый фон, сквозь который просвечивает стекло. */
+    /** Тёплый пейзажный фон: бежевое небо, горы, туман, тёмный низ. */
     static class AuroraDrawable extends Drawable {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         @Override public void draw(Canvas canvas) {
             int w = getBounds().width();
             int h = getBounds().height();
-            paint.setShader(null);
-            paint.setColor(Color.parseColor("#0A0A14"));
+            paint.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
+                    new int[]{Color.parseColor("#DDD6C6"),
+                              Color.parseColor("#A79E83"),
+                              Color.parseColor("#5C5540"),
+                              Color.parseColor("#211D15")},
+                    new float[]{0f, 0.38f, 0.68f, 1f},
+                    Shader.TileMode.CLAMP));
             canvas.drawRect(getBounds(), paint);
-            blob(canvas, w * 0.15f, h * 0.08f, w * 0.75f, "#7C3AED", 190);
-            blob(canvas, w * 0.95f, h * 0.28f, w * 0.70f, "#EC4899", 150);
-            blob(canvas, w * 0.10f, h * 0.72f, w * 0.80f, "#0077FF", 160);
-            blob(canvas, w * 0.90f, h * 0.95f, w * 0.65f, "#06B6D4", 120);
+            paint.setShader(null);
+
+            // бледное солнце
+            paint.setColor(Color.argb(90, 247, 243, 234));
+            canvas.drawCircle(w * 0.78f, h * 0.16f, w * 0.16f, paint);
+
+            // дальние горы
+            mountain(canvas, w, h, 0.42f, Color.argb(90, 90, 84, 64),
+                    new float[]{0f, 0.30f, 0.52f, 0.78f, 1f},
+                    new float[]{0.52f, 0.34f, 0.48f, 0.30f, 0.50f});
+            // туман
+            paint.setColor(Color.argb(70, 247, 243, 234));
+            canvas.drawRect(0, h * 0.50f, w, h * 0.58f, paint);
+            // ближние горы
+            mountain(canvas, w, h, 0.62f, Color.argb(150, 52, 47, 35),
+                    new float[]{0f, 0.24f, 0.46f, 0.72f, 1f},
+                    new float[]{0.66f, 0.50f, 0.64f, 0.48f, 0.66f});
+            // тёмный низ для текста и кнопок
+            paint.setShader(new android.graphics.LinearGradient(0, h * 0.55f, 0, h,
+                    Color.argb(0, 20, 17, 12), Color.argb(215, 20, 17, 12),
+                    Shader.TileMode.CLAMP));
+            canvas.drawRect(0, h * 0.55f, w, h, paint);
+            paint.setShader(null);
         }
 
-        private void blob(Canvas canvas, float x, float y, float radius,
-                          String color, int alpha) {
-            int c = Color.parseColor(color);
-            int center = Color.argb(alpha, Color.red(c), Color.green(c), Color.blue(c));
-            int edge = Color.argb(0, Color.red(c), Color.green(c), Color.blue(c));
-            paint.setShader(new RadialGradient(x, y, radius,
-                    center, edge, Shader.TileMode.CLAMP));
-            canvas.drawCircle(x, y, radius, paint);
+        private void mountain(Canvas canvas, int w, int h, float base,
+                              int color, float[] xs, float[] ys) {
+            android.graphics.Path path = new android.graphics.Path();
+            path.moveTo(0, h);
+            for (int i = 0; i < xs.length; i++) {
+                path.lineTo(w * xs[i], h * ys[i]);
+            }
+            path.lineTo(w, h);
+            path.close();
+            paint.setColor(color);
+            canvas.drawPath(path, paint);
         }
 
         @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
@@ -275,10 +302,10 @@ public class MainActivity extends Activity {
     GradientDrawable gradient() {
         GradientDrawable d = new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.argb(215, 139, 92, 246),
-                          Color.argb(215, 236, 72, 153)});
-        d.setCornerRadius(dp(20));
-        d.setStroke(Math.max(1, dp(1)), Color.argb(110, 255, 255, 255));
+                new int[]{Color.argb(235, 46, 41, 30),
+                          Color.argb(235, 28, 25, 18)});
+        d.setCornerRadius(dp(999));
+        d.setStroke(Math.max(1, dp(1)), Color.argb(120, 247, 243, 234));
         return d;
     }
 
@@ -316,7 +343,11 @@ public class MainActivity extends Activity {
 
         LinearLayout head = column();
         head.setPadding(dp(18), dp(18), dp(18), dp(6));
-        head.addView(text("Music Hub", 24, TEXT, true));
+        TextView title = text("Music Hub", 32, TEXT, false);
+        head.addView(title);
+        TextView subtitle = text("VK МУЗЫКА · BLUETOOTH", 11, MUTED, false);
+        subtitle.setLetterSpacing(0.35f);
+        head.addView(subtitle);
         root.addView(head);
 
         EditText search = new EditText(this);
@@ -324,7 +355,7 @@ public class MainActivity extends Activity {
         search.setHintTextColor(MUTED);
         search.setTextColor(TEXT);
         search.setSingleLine(true);
-        search.setBackground(rounded(CARD, 20));
+        search.setBackground(rounded(Color.argb(110, 34, 30, 22), 999));
         search.setPadding(dp(14), dp(12), dp(14), dp(12));
         LinearLayout.LayoutParams sp = matchWrap();
         sp.setMargins(dp(18), dp(10), dp(18), dp(4));
@@ -353,7 +384,7 @@ public class MainActivity extends Activity {
         root.addView(buildPlayerBar());
 
         LinearLayout tabs = row();
-        tabs.setBackground(rounded(Color.argb(52, 255, 255, 255), 28));
+        tabs.setBackground(rounded(Color.argb(165, 30, 27, 20), 999));
         tabs.setPadding(dp(8), dp(8), dp(8), dp(8));
         LinearLayout.LayoutParams tabsParams = matchWrap();
         tabsParams.setMargins(dp(14), dp(2), dp(14), dp(14));
@@ -376,7 +407,7 @@ public class MainActivity extends Activity {
 
     View buildPlayerBar() {
         LinearLayout bar = column();
-        bar.setBackground(rounded(Color.argb(58, 255, 255, 255), 28));
+        bar.setBackground(rounded(Color.argb(150, 30, 27, 20), 32));
         bar.setPadding(dp(14), dp(12), dp(14), dp(10));
         LinearLayout.LayoutParams bp = matchWrap();
         bp.setMargins(dp(12), dp(4), dp(12), dp(8));
@@ -441,8 +472,8 @@ public class MainActivity extends Activity {
         if (tab != 1) openPlaylist = -1;
         for (int i = 0; i < 4; i++) {
             tabButtons[i].setBackground(rounded(
-                    i == tab ? Color.argb(92, 255, 255, 255)
-                             : Color.argb(0, 255, 255, 255), 20));
+                    i == tab ? Color.argb(70, 247, 243, 234)
+                             : Color.argb(0, 255, 255, 255), 999));
             tabButtons[i].setTextColor(i == tab ? Color.WHITE : MUTED);
         }
         renderContent();
@@ -458,7 +489,8 @@ public class MainActivity extends Activity {
     }
 
     TextView sectionTitle(String s) {
-        TextView t = text(s.toUpperCase(Locale.ROOT), 12, MUTED, true);
+        TextView t = text(s.toUpperCase(Locale.ROOT), 11, MUTED, false);
+        t.setLetterSpacing(0.35f);
         LinearLayout.LayoutParams p = matchWrap();
         p.setMargins(0, dp(18), 0, dp(8));
         t.setLayoutParams(p);
@@ -487,7 +519,7 @@ public class MainActivity extends Activity {
         b.setAllCaps(false);
         b.setTextSize(14);
         b.setTextColor(TEXT);
-        b.setBackground(rounded(CARD2, 20));
+        b.setBackground(rounded(CARD2, 999));
         b.setPadding(dp(16), dp(12), dp(16), dp(12));
         LinearLayout.LayoutParams p = matchWrap();
         p.setMargins(0, dp(10), 0, dp(2));
@@ -507,7 +539,7 @@ public class MainActivity extends Activity {
         vk.setTextSize(16);
         vk.setTypeface(Typeface.DEFAULT_BOLD);
         vk.setTextColor(Color.WHITE);
-        vk.setBackground(rounded(VK_BLUE, 16));
+        vk.setBackground(rounded(Color.argb(235, 28, 25, 18), 999));
         vk.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout.LayoutParams vp = matchWrap();
         vp.setMargins(0, dp(12), 0, dp(4));
@@ -769,7 +801,7 @@ public class MainActivity extends Activity {
         newPl.setTextSize(15);
         newPl.setTypeface(Typeface.DEFAULT_BOLD);
         newPl.setTextColor(LILAC);
-        newPl.setBackground(rounded(Color.argb(58, 167, 139, 250), 20));
+        newPl.setBackground(rounded(Color.argb(120, 44, 39, 28), 999));
         newPl.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout.LayoutParams np = matchWrap();
         np.setMargins(0, dp(12), 0, dp(4));
@@ -1066,7 +1098,7 @@ public class MainActivity extends Activity {
                         .setNegativeButton("Отмена", null)
                         .show()));
         TextView about = text("Music Hub, версия " + currentVersionName()
-                + "\nСтеклянный интерфейс · главный сервис VK Музыка", 12, MUTED, false);
+                + "\nГлавный сервис VK Музыка", 12, MUTED, false);
         about.setPadding(0, dp(16), 0, 0);
         content.addView(about);
     }

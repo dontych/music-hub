@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- бледное солнце -->
+    <path
+        android:pathData="M76,18 a13,13 0 1,0 0.1,0 Z"
+        android:fillColor="#59F7F3EA" />
+    <!-- горы -->
+    <path
+        android:pathData="M0,108 L0,74 L24,52 L42,68 L66,44 L84,62 L108,50 L108,108 Z"
+        android:fillColor="#8C342F23" />
+    <path
+        android:pathData="M0,108 L0,86 L30,66 L54,82 L78,64 L108,80 L108,108 Z"
+        android:fillColor="#B3211D15" />
+    <!-- нота -->
+    <group>
+        <path
+            android:pathData="M40,34 L70,28 L70,39 L40,45 Z"
+            android:fillColor="#F7F3EA" />
+        <path
+            android:pathData="M40,34 L45,33 L45,67 L40,67 Z"
+            android:fillColor="#F7F3EA" />
+        <path
+            android:pathData="M65,29 L70,28 L70,61 L65,61 Z"
+            android:fillColor="#F7F3EA" />
+        <path
+            android:pathData="M23,67 a11,8 0 1,0 22,0 a11,8 0 1,0 -22,0"
+            android:fillColor="#F7F3EA" />
+        <path
+            android:pathData="M48,61 a11,8 0 1,0 22,0 a11,8 0 1,0 -22,0"
+            android:fillColor="#F7F3EA" />
+    </group>
+</vector>
