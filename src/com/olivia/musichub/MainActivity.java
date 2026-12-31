@@ -11,7 +11,13 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.media.AudioDeviceInfo;
@@ -72,11 +78,11 @@ import java.util.Set;
 public class MainActivity extends Activity {
 
     static final int BG = Color.parseColor("#0B0B10");
-    static final int CARD = Color.parseColor("#17171F");
-    static final int CARD2 = Color.parseColor("#1F1F2A");
+    static final int CARD = Color.argb(42, 255, 255, 255);
+    static final int CARD2 = Color.argb(66, 255, 255, 255);
     static final int LINE = Color.parseColor("#2B2B38");
     static final int TEXT = Color.parseColor("#F5F5F7");
-    static final int MUTED = Color.parseColor("#A1A1B3");
+    static final int MUTED = Color.argb(190, 235, 235, 245);
     static final int ACCENT = Color.parseColor("#8B5CF6");
     static final int ACCENT2 = Color.parseColor("#EC4899");
     static final int LILAC = Color.parseColor("#C4B5FD");
@@ -226,13 +232,53 @@ public class MainActivity extends Activity {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
         d.setCornerRadius(dp(radiusDp));
+        if (Color.alpha(color) < 255) {
+            // кромка стекла, как в iOS
+            d.setStroke(Math.max(1, dp(1)), Color.argb(90, 255, 255, 255));
+        }
         return d;
+    }
+
+    /** Цветной размытый фон, сквозь который просвечивает стекло. */
+    static class AuroraDrawable extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        @Override public void draw(Canvas canvas) {
+            int w = getBounds().width();
+            int h = getBounds().height();
+            paint.setShader(null);
+            paint.setColor(Color.parseColor("#0A0A14"));
+            canvas.drawRect(getBounds(), paint);
+            blob(canvas, w * 0.15f, h * 0.08f, w * 0.75f, "#7C3AED", 190);
+            blob(canvas, w * 0.95f, h * 0.28f, w * 0.70f, "#EC4899", 150);
+            blob(canvas, w * 0.10f, h * 0.72f, w * 0.80f, "#0077FF", 160);
+            blob(canvas, w * 0.90f, h * 0.95f, w * 0.65f, "#06B6D4", 120);
+        }
+
+        private void blob(Canvas canvas, float x, float y, float radius,
+                          String color, int alpha) {
+            int c = Color.parseColor(color);
+            int center = Color.argb(alpha, Color.red(c), Color.green(c), Color.blue(c));
+            int edge = Color.argb(0, Color.red(c), Color.green(c), Color.blue(c));
+            paint.setShader(new RadialGradient(x, y, radius,
+                    center, edge, Shader.TileMode.CLAMP));
+            canvas.drawCircle(x, y, radius, paint);
+        }
+
+        @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        @Override public void setColorFilter(android.graphics.ColorFilter cf) {
+            paint.setColorFilter(cf);
+        }
+        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
     }
 
     GradientDrawable gradient() {
         GradientDrawable d = new GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT, new int[]{ACCENT, ACCENT2});
-        d.setCornerRadius(dp(16));
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{Color.argb(215, 139, 92, 246),
+                          Color.argb(215, 236, 72, 153)});
+        d.setCornerRadius(dp(20));
+        d.setStroke(Math.max(1, dp(1)), Color.argb(110, 255, 255, 255));
         return d;
     }
 
@@ -266,7 +312,7 @@ public class MainActivity extends Activity {
 
     void buildUi() {
         LinearLayout root = column();
-        root.setBackgroundColor(BG);
+        root.setBackground(new AuroraDrawable());
 
         LinearLayout head = column();
         head.setPadding(dp(18), dp(18), dp(18), dp(6));
@@ -278,7 +324,7 @@ public class MainActivity extends Activity {
         search.setHintTextColor(MUTED);
         search.setTextColor(TEXT);
         search.setSingleLine(true);
-        search.setBackground(rounded(CARD, 14));
+        search.setBackground(rounded(CARD, 20));
         search.setPadding(dp(14), dp(12), dp(14), dp(12));
         LinearLayout.LayoutParams sp = matchWrap();
         sp.setMargins(dp(18), dp(10), dp(18), dp(4));
@@ -307,7 +353,11 @@ public class MainActivity extends Activity {
         root.addView(buildPlayerBar());
 
         LinearLayout tabs = row();
-        tabs.setPadding(dp(8), dp(8), dp(8), dp(12));
+        tabs.setBackground(rounded(Color.argb(52, 255, 255, 255), 28));
+        tabs.setPadding(dp(8), dp(8), dp(8), dp(8));
+        LinearLayout.LayoutParams tabsParams = matchWrap();
+        tabsParams.setMargins(dp(14), dp(2), dp(14), dp(14));
+        tabs.setLayoutParams(tabsParams);
         String[] names = {"Главная", "Плейлисты", "Устройства", "Настройки"};
         for (int i = 0; i < 4; i++) {
             final int index = i;
@@ -326,7 +376,7 @@ public class MainActivity extends Activity {
 
     View buildPlayerBar() {
         LinearLayout bar = column();
-        bar.setBackground(rounded(CARD, 20));
+        bar.setBackground(rounded(Color.argb(58, 255, 255, 255), 28));
         bar.setPadding(dp(14), dp(12), dp(14), dp(10));
         LinearLayout.LayoutParams bp = matchWrap();
         bp.setMargins(dp(12), dp(4), dp(12), dp(8));
@@ -390,8 +440,10 @@ public class MainActivity extends Activity {
         tab = index;
         if (tab != 1) openPlaylist = -1;
         for (int i = 0; i < 4; i++) {
-            tabButtons[i].setBackground(rounded(i == tab ? CARD2 : BG, 12));
-            tabButtons[i].setTextColor(i == tab ? LILAC : MUTED);
+            tabButtons[i].setBackground(rounded(
+                    i == tab ? Color.argb(92, 255, 255, 255)
+                             : Color.argb(0, 255, 255, 255), 20));
+            tabButtons[i].setTextColor(i == tab ? Color.WHITE : MUTED);
         }
         renderContent();
     }
@@ -435,7 +487,7 @@ public class MainActivity extends Activity {
         b.setAllCaps(false);
         b.setTextSize(14);
         b.setTextColor(TEXT);
-        b.setBackground(rounded(CARD2, 14));
+        b.setBackground(rounded(CARD2, 20));
         b.setPadding(dp(16), dp(12), dp(16), dp(12));
         LinearLayout.LayoutParams p = matchWrap();
         p.setMargins(0, dp(10), 0, dp(2));
@@ -673,7 +725,7 @@ public class MainActivity extends Activity {
             back.setText("‹ Все плейлисты");
             back.setAllCaps(false);
             back.setTextColor(LILAC);
-            back.setBackground(rounded(BG, 12));
+            back.setBackground(rounded(Color.argb(0, 255, 255, 255), 12));
             back.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             back.setOnClickListener(v -> { openPlaylist = -1; renderContent(); });
             content.addView(back);
@@ -717,7 +769,7 @@ public class MainActivity extends Activity {
         newPl.setTextSize(15);
         newPl.setTypeface(Typeface.DEFAULT_BOLD);
         newPl.setTextColor(LILAC);
-        newPl.setBackground(rounded(Color.parseColor("#241536"), 16));
+        newPl.setBackground(rounded(Color.argb(58, 167, 139, 250), 20));
         newPl.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout.LayoutParams np = matchWrap();
         np.setMargins(0, dp(12), 0, dp(4));
@@ -733,7 +785,7 @@ public class MainActivity extends Activity {
             final int index = i;
             Playlist p = playlists.get(i);
             LinearLayout card = row();
-            card.setBackground(rounded(CARD, 18));
+            card.setBackground(rounded(CARD, 24));
             card.setPadding(dp(12), dp(12), dp(12), dp(12));
             LinearLayout.LayoutParams pp = matchWrap();
             pp.setMargins(0, 0, 0, dp(10));
@@ -852,7 +904,7 @@ public class MainActivity extends Activity {
         } else {
             for (String name : names) {
                 LinearLayout card = row();
-                card.setBackground(rounded(CARD, 18));
+                card.setBackground(rounded(CARD, 24));
                 card.setPadding(dp(14), dp(14), dp(14), dp(14));
                 LinearLayout.LayoutParams pp = matchWrap();
                 pp.setMargins(0, 0, 0, dp(10));
@@ -1014,7 +1066,7 @@ public class MainActivity extends Activity {
                         .setNegativeButton("Отмена", null)
                         .show()));
         TextView about = text("Music Hub, версия " + currentVersionName()
-                + "\nТёмная тема · главный сервис VK Музыка", 12, MUTED, false);
+                + "\nСтеклянный интерфейс · главный сервис VK Музыка", 12, MUTED, false);
         about.setPadding(0, dp(16), 0, 0);
         content.addView(about);
     }
